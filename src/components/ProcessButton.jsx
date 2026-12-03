@@ -4,7 +4,8 @@ import Button from "@mui/material/Button";
 import { startJob } from "../api/api";
 
 /* Sends the chosen settings to the server and hands back the new job ID.
- Propps filename, color, threshold, onJobStarted(jobId)
+ Propps filename, color, threshold, onJobStarted(jobId, cached)
+ The cached flag indicates whether an existing CSV was reused.
  */
 
 export default function ProcessButton({ filename, color, threshold, onJobStarted, disabled }) {
@@ -15,9 +16,11 @@ export default function ProcessButton({ filename, color, threshold, onJobStarted
     setSubmitting(true);
     setError("");
     try {
-      const hex = color.replace(/^#/, ""); 
-      const { jobId } = await startJob(filename, hex, threshold);
-      onJobStarted(jobId);
+      const hex = color.replace(/^#/, "");
+      const { jobId, cached } = await startJob(filename, hex, threshold);
+
+      // Pass the cache status back to PreviewPage along with the job ID.
+      onJobStarted(jobId, cached === true);
     } catch (err) {
       setError(`Could not start processing: ${err.message}`);
     } finally {

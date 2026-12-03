@@ -99,8 +99,8 @@ export default function PreviewPage() {
    * ProcessButton calls this after the server accepts the job.
    * The color and threshold here are the ones from the click that started it.
    */
-  function handleJobStarted(jobId) {
-    setJob({ id: jobId, color, threshold });
+  function handleJobStarted(jobId, cached = false) {
+    setJob({ id: jobId, color, threshold, cached });
   }
 
   // Back to "ready to process". The video, color, and threshold all stay as they are.
@@ -240,6 +240,7 @@ export default function PreviewPage() {
               used={job}
               outdated={outdated}
               onReprocess={handleReprocess}
+              cached={job?.cached ?? false}
             />
           </Box>
         </>

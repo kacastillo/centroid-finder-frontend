@@ -21,8 +21,9 @@ const messageSx = {
  *   used       - { color, threshold } the job was started with
  *   outdated   - true when the color or threshold changed after the job finished
  *   onReprocess() - goes back to the "ready to process" step
+ *   cached     - true when an existing CSV result was reused
  */
-export default function JobStatus({ status, result, error, used, outdated, onReprocess }) {
+export default function JobStatus({ status, result, error, used, outdated, onReprocess, cached = false }) {
   if (!status) return null;
 
   // The settings the job used, written out for the messages below
@@ -63,9 +64,14 @@ export default function JobStatus({ status, result, error, used, outdated, onRep
     return (
       <>
         <Alert severity="success" role="status" data-testid="job-status" sx={messageSx}>
-          <strong>Done! Your results are ready.</strong>
+          {/* Let the user know when an existing CSV was reused instead of processing again */}
+          <strong>
+            {cached ? "Existing results reused!" : "Done! Your results are ready."}
+          </strong>
           <br />
-          Processed with {usedText}.
+          {cached
+            ? `Reused previous results with ${usedText}. No additional video processing was needed.`
+            : `Processed with ${usedText}.`}
         </Alert>
 
         {/* Download CSV is the main action now: the cream pixel button */}
