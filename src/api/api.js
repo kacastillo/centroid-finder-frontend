@@ -28,11 +28,12 @@ export function thumbnailUrl(filename) {
   return `/thumbnail/${encodeURIComponent(filename)}`;
 }
 
-export async function startJob(filename, color, threshold) {
+// interval: seconds between the frames the server checks (1 = one frame per second)
+export async function startJob(filename, color, threshold, interval = 1) {
   if (USE_MOCK) return { jobId: `mock-job-${Date.now()}` };
   const url =
     `/process/${encodeURIComponent(filename)}` +
-    `?targetColor=${color}&threshold=${threshold}`;
+    `?targetColor=${color}&threshold=${threshold}&interval=${interval}`;
   const res = await fetch(url, { method: "POST" });
   if (!res.ok) throw new Error(await errorMessage(res));
   return res.json();
