@@ -1,131 +1,311 @@
-# Salamander Tracker (Centroid Finder Frontend)
+\
+# Salamander Tracker — Centroid Finder Frontend
 
-A React app for tracking a salamander (or any colored object) in a video.
-Pick a video, tune the target color and threshold while watching a live
-black-and-white preview, then send the video to the server for processing
-and download a CSV of where the object was over time.
+## Overview
 
-This is the frontend. The backend (Express server + Java video processor)
-is in [centroid-finder](https://github.com/kacastillo/centroid-finder) on the `server` branch.
+Centroid Tracker is a React-based web application that provides an interactive interface for color-based object tracking in videos.
+Users can select a video, configure a target color and threshold, preview detected pixels and their centroid, submit a video for processing, and download the resulting coordinates as a CSV file.
+
+## Application Demo
+
+![Centroid Finder Demo](docs/centroid_demo.gif)
+
+The demonstration showcases the frontend interface, including interactive color-based object detection, centroid visualization, and video processing functionality.
+
+## Related Repository
+
+The Java video processor and Express REST API are maintained in a separate repository:
+
+[Centroid Finder Backend](https://github.com/kacastillo/centroid-finder)
 
 ## Features
 
-- **Video Chooser** (`/videos`): lists the videos available on the server.
-- **Live preview** (`/preview/:filename`): shows the video's first frame next to a
-  binarized (black-and-white) version that updates as you move the threshold
-  slider or change the color. A green ring marks the centroid of the largest group.
-- **Process a video:** "Process Video with These Settings" starts a job on the server.
-- **Job status:** shows progress while the video is processing, then a link to download the CSV.
-- **Unique feature, eyedropper:** click anywhere on the original frame to pick that
-  pixel's color as the target color.
-
-The binarizing and group-finding logic is a JavaScript port of our Java code
-(EuclideanColorDistance, DistanceImageBinarizer, DfsBinaryGroupFinder),
-so the preview matches what the server produces.
+- Video selection from the backend
+- Original video frame preview
+- Interactive black-and-white image binarization
+- Target color selection
+- Eyedropper tool for selecting colors directly from an image
+- Adjustable color distance threshold
+- Real-time centroid visualization
+- Asynchronous video processing
+- Automatic processing status polling
+- CSV result downloads
+- Loading indicators and error messages
+- Mock and real API development modes
+- Automated logic and end-to-end tests
 
 ## Screenshots
 
-![Video Chooser](docs/screenshots/video-chooser.png)
-![Preview page](docs/screenshots/preview.png)
-![Finished job with CSV link](docs/screenshots/job-done.png)
+Additional application screenshots are available in the
+[docs/screenshots](docs/screenshots) directory.
 
-## Tech stack
+## Technology Stack
 
-- React + Vite
-- React Router
-- Material UI
-- Mocha (logic tests) and Cypress (page tests)
+| Technology | Purpose |
+| --- | --- |
+| React | User interface |
+| Vite | Development server and build tooling |
+| React Router | Client-side navigation |
+| Material UI | Interface components and styling |
+| JavaScript | Image processing and application logic |
+| Mocha | Logic testing |
+| Cypress | End-to-end testing |
+| ESLint | Code quality |
+| Git and GitHub | Version control |
 
-## Setup
+## Application Architecture
 
-### 1. Backend (run this first)
-
-Requirements: Node.js, Java 21+, Maven, and FFmpeg (`brew install ffmpeg`).
-
-```bash
-git clone https://github.com/kacastillo/centroid-finder.git
-cd centroid-finder
-git switch server
-
-# Build the Java video processor
-cd processor
-mvn package
-cd ..
-
-# Put your videos in a videos/ folder in the main folder (not committed)
-mkdir videos
-
-# Start the server on port 3000
-cd server
-npm install
-npm run dev
+```mermaid
+flowchart TD
+    A[Video Chooser] --> B[Preview Page]
+    B --> C[Color and Threshold Controls]
+    C --> D[Image Binarization]
+    D --> E[Centroid Preview]
+    E --> F[Process Button]
+    F --> G[API Layer]
+    G --> H[Express Server]
+    H --> I[Java Processor]
+    I --> H
+    H --> J[Job Status]
+    J --> K[CSV Download]
 ```
 
-### 2. Frontend
+The frontend communicates with the Express server through an API abstraction layer.
+
+The same interface supports mock data during development and real HTTP requests when connected to the backend.
+
+
+## Installation and Setup
 
 ```bash
 git clone https://github.com/kacastillo/centroid-finder-frontend.git
-cd centroid-finder-frontend
-npm install
-npm run dev
+git clone https://github.com/kacastillo/centroid-finder.git
 ```
 
-Open http://localhost:5173/videos.
+Recommended directory structure:
 
-The Vite dev server forwards `/api`, `/thumbnail`, `/process`, and `/results`
-to the backend on port 3000 (see `vite.config.js`).
-
-### Mock data vs. the real server
-
-By default the app uses **mock data**, so it works without the backend.
-To use the real server, create a `.env.local` file in the frontend folder:
-
-```
-VITE_USE_MOCK=false
+```text
+workspace/
+├── centroid-finder/
+└── centroid-finder-frontend/
 ```
 
-Then restart `npm run dev`.
+### Environment Configuration
 
-## Running the tests
+The repository includes separate environment configuration files:
 
-**Logic tests (Mocha):** the JavaScript port of the Java code.
-
-```bash
-npm run test:logic
+```text
+.env.api
+.env.mock
 ```
 
-**Page tests (Cypress):** the server is faked with `cy.intercept`, so the
-backend doesn't need to be running.
+The `VITE_USE_MOCK` environment variable controls whether the API layer uses mock data or real server requests.
 
-```bash
-# Terminal 1: start the app with mocks off
-npm run dev:api
+## Using the Application
 
-# Terminal 2: run the tests
-npm run test:e2e
+### 1. Select a Video
+
+Navigate to the video chooser and select a video from the available options.
+
+### 2. Configure Detection Settings
+
+Choose the target color using the color picker or select a pixel directly from the original image using the eyedropper.
+
+Adjust the threshold to control how closely pixels must match the selected color.
+
+### 3. Preview the Results
+
+The application displays the original image alongside a binarized representation.
+
+The centroid of the largest detected group is indicated with a green marker.
+
+The preview updates as the detection settings change.
+
+### 4. Process the Video
+
+Select the processing button to submit the selected video and detection settings to the backend.
+
+### 5. Monitor Processing Status
+
+The application periodically checks the status of the processing job.
+
+The interface displays whether the job is processing, completed, or failed.
+
+### 6. Download the Results
+
+Once processing completes successfully, download the generated CSV file containing the timestamp and centroid coordinates.
+
+## Application Routes
+
+| Route | Description |
+| --- | --- |
+| `/` | Home page |
+| `/videos` | Video selection page |
+| `/preview/:filename` | Video preview and processing controls |
+
+## Image Processing Logic
+
+The frontend contains a JavaScript implementation of the image processing algorithms used by the Java backend.
+
+This allows users to preview detection results before submitting the entire video for processing.
+
+### Color Distance
+
+Calculates the Euclidean distance between an image pixel and the selected RGB target color.
+
+```text
+distance = sqrt(
+    (R1 - R2)^2 +
+    (G1 - G2)^2 +
+    (B1 - B2)^2
+)
 ```
 
-## Project structure
+### Image Binarization
 
+Classifies pixels as matching or non-matching based on the selected threshold.
+
+A lower threshold produces stricter color matching, while a higher threshold includes a wider range of colors.
+
+### Connected Component Detection
+
+Uses depth-first search to identify connected groups of matching pixels.
+
+The largest connected group is selected as the detected object.
+
+### Centroid Detection
+
+Calculates the center of the largest matching group and displays its location on the preview.
+
+```text
+centroidX = sum of x coordinates / number of pixels
+centroidY = sum of y coordinates / number of pixels
 ```
-src/
-├── api/          api.js: every server call (mock or real)
-├── mock/         mock data for development
-├── lib/          JS port of the Java logic: colors, binarize, findCentroid
-├── hoc/          withLoading: adds a loading spinner and error message
-├── hooks/        useJobStatus: checks the job status until it's done
-├── components/   VideoCard, ControlsPanel, ThumbnailCanvas,
-│                 BinarizedCanvas, ProcessButton, JobStatus, Sky
-└── pages/        Home, VideoChooser, PreviewPage
-test/             Mocha tests for src/lib
-cypress/e2e/      Cypress tests for the pages
+
+The frontend implementation is intended to remain consistent with the Java processor's detection logic.
+
+## Project Structure
+
+```text
+centroid-finder-frontend/
+├── cypress/
+│   └── e2e/
+├── docs/
+│   ├── screenshots/
+│   └── centroid_demo.gif
+├── public/
+├── src/
+│   ├── api/
+│   ├── components/
+│   ├── hoc/
+│   ├── hooks/
+│   ├── lib/
+│   ├── mock/
+│   └── pages/
+├── test/
+├── .env.api
+├── .env.mock
+├── cypress.config.js
+├── eslint.config.js
+├── package.json
+├── vite.config.js
+└── README.md
 ```
+
+### Source Directory Responsibilities
+
+| Directory | Responsibility |
+| --- | --- |
+| `api/` | Backend communication and mock API selection |
+| `components/` | Reusable user interface components |
+| `hoc/` | Shared loading and error handling |
+| `hooks/` | Reusable stateful logic and job polling |
+| `lib/` | Color distance, binarization, and centroid algorithms |
+| `mock/` | Mock application data |
+| `pages/` | Application page components |
+| `test/` | Image processing logic tests |
+| `cypress/` | End-to-end tests |
+| `docs/` | Application screenshots and demonstration GIF |
+
+## API Integration
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/api/videos` | Retrieve available videos |
+| GET | `/thumbnail/:filename` | Retrieve the first video frame |
+| POST | `/process/:filename` | Start video processing |
+| GET | `/process/:jobId/status` | Retrieve processing status |
+| GET | `/results/:jobId.csv` | Download processing results |
+
+API requests are managed through the frontend API layer to separate server communication from user interface components.
+
+The `useJobStatus` hook handles repeated status requests until a processing job reaches a terminal state.
+
+## Processing Workflow
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Frontend
+    participant API as Express API
+    participant Processor as Java Processor
+
+    User->>Frontend: Select video
+    Frontend->>API: Request thumbnail
+    API-->>Frontend: Return JPEG image
+    User->>Frontend: Adjust color and threshold
+    Frontend->>Frontend: Update centroid preview
+    User->>Frontend: Process video
+    Frontend->>API: Submit processing request
+    API->>Processor: Start processing job
+    API-->>Frontend: Return job ID
+
+    loop Until processing completes
+        Frontend->>API: Request job status
+        API-->>Frontend: Return current status
+    end
+
+    Processor-->>API: Generate CSV results
+    Frontend->>API: Request completed results
+    API-->>Frontend: Return CSV file
+    Frontend-->>User: Download results
+```
+
+## Current Limitations
+
+- The preview uses the first frame of the selected video.
+- Videos cannot currently be uploaded through the interface.
+- Detection accuracy depends on the selected color and threshold.
+- The application tracks the largest matching connected group.
+- Real video processing requires the backend and Java processor.
 
 ## Team
 
-- **Kate Nguyen** ([@MeoMeoDestroyer](https://github.com/MeoMeoDestroyer)): app setup,
-  JS port of the Java logic and its tests, live preview canvases, controls,
-  preview page, eyedropper
-- **Kelley Castillo** ([@kacastillo](https://github.com/kacastillo)): API layer
-  and mock data, Video Chooser, loading HOC, process button, job status,
-  Cypress setup and tests
+### Kate Nguyen
+
+GitHub: [@MeoMeoDestroyer](https://github.com/MeoMeoDestroyer)
+
+Contributions:
+
+- Application setup
+- JavaScript image processing algorithms
+- Image processing logic tests
+- Live preview canvases
+- Detection controls
+- Preview page
+- Eyedropper functionality
+
+### Kelley Castillo
+
+GitHub: [@kacastillo](https://github.com/kacastillo)
+
+Contributions:
+
+- API integration
+- Mock data implementation
+- Video chooser
+- Loading and error handling
+- Processing button
+- Job status tracking
+- Cypress configuration
+- End-to-end testing
