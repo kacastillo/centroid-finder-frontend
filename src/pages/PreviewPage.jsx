@@ -104,7 +104,7 @@ export default function PreviewPage() {
    * The color and threshold here are the ones from the click that started it.
    */
   function handleJobStarted(jobId, cached = false) {
-    setJob({ id: jobId, color, threshold, inteval: sampleInterval, cached });
+    setJob({ id: jobId, color, threshold, interval: sampleInterval, cached });
   }
 
   // Back to "ready to process". The video, color, and threshold all stay as they are.
