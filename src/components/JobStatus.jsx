@@ -18,8 +18,7 @@ const messageSx = {
  *   status     - null, "processing", "done", or "error"
  *   result     - the CSV link, once the job is done
  *   error      - what went wrong, if it failed
- *   used       - { color, threshold } the job was started with
- *   outdated   - true when the color or threshold changed after the job finished
+ *   used       - { color, threshold, interval } the job was started with *   outdated   - true when the color or threshold changed after the job finished
  *   onReprocess() - goes back to the "ready to process" step
  *   cached     - true when an existing CSV result was reused
  */
@@ -27,8 +26,9 @@ export default function JobStatus({ status, result, error, used, outdated, onRep
   if (!status) return null;
 
   // The settings the job used, written out for the messages below
-  const usedText = used ? `color ${used.color} and threshold ${used.threshold}` : "";
-
+  const usedText = used
+    ? `color ${used.color}, threshold ${used.threshold}, and one frame every ${used.interval}s`
+    : "";
   if (status === "processing") {
     return (
       // role="status" makes screen readers announce this when it appears
@@ -54,7 +54,7 @@ export default function JobStatus({ status, result, error, used, outdated, onRep
 
         {/* The old results are still there, clearly labeled with the settings they used */}
         <Button variant="text" size="small" component="a" href={result} download>
-          Download previous results ({used.color}, threshold {used.threshold})
+          Download previous results ({used.color}, threshold {used.threshold}, every {used.interval}s)        
         </Button>
       </>
     );

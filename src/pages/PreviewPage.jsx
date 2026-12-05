@@ -23,6 +23,9 @@ import JobStatus from "../components/JobStatus";
 const DEFAULT_COLOR = "#5c0005";
 const DEFAULT_THRESHOLD = 80;
 
+// One frame per second, the same default the server uses
+const DEFAULT_INTERVAL = 1;
+
 /*
  * A soft rounded frame around each canvas. Only the border around the
  * canvas changes; the pixels inside are drawn exactly the same.
@@ -87,6 +90,7 @@ export default function PreviewPage() {
   const [imageError, setImageError] = useState("");
   const [color, setColor] = useState(DEFAULT_COLOR);
   const [threshold, setThreshold] = useState(DEFAULT_THRESHOLD);
+  const [sampleInterval, setSampleInterval] = useState(DEFAULT_INTERVAL);
 
   /*
    * The processing job, and the color and threshold it was started with.
@@ -100,7 +104,7 @@ export default function PreviewPage() {
    * The color and threshold here are the ones from the click that started it.
    */
   function handleJobStarted(jobId, cached = false) {
-    setJob({ id: jobId, color, threshold, cached });
+    setJob({ id: jobId, color, threshold, inteval: sampleInterval, cached });
   }
 
   // Back to "ready to process". The video, color, and threshold all stay as they are.
@@ -109,8 +113,9 @@ export default function PreviewPage() {
   }
 
   // True when the finished results were made with different settings than the ones shown now
-  const outdated = job !== null && (job.color !== color || job.threshold !== threshold);
-
+  const outdated =
+    job !== null &&
+    (job.color !== color || job.threshold !== threshold || job.interval !== sampleInterval);
   /*
    * Configure -> Process -> Download:
    * the process button shows until a job is done with the current settings,
@@ -161,6 +166,7 @@ export default function PreviewPage() {
           threshold={threshold}
           onColorChange={setColor}
           onThresholdChange={setThreshold}
+          onIntervalChange={setSampleInterval}
         />
       </Paper>
 
@@ -221,6 +227,7 @@ export default function PreviewPage() {
                   filename={filename}
                   color={color}
                   threshold={threshold}
+                  interval={sampleInterval}
                   onJobStarted={handleJobStarted}
                   disabled={status === "processing"}
                 />

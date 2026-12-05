@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
+import MenuItem from "@mui/material/MenuItem";
+import Select from "@mui/material/Select";
 import Slider from "@mui/material/Slider";
-import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 /*
  * The largest possible color distance is black to white:
@@ -8,23 +9,29 @@ import Typography from "@mui/material/Typography";
  */
 const MAX_THRESHOLD = 442;
 
+
 /*
- * Two groups side by side: the color group takes only the width it needs,
- * and the threshold group takes the rest. Labels sit on the top row and
- * controls on the row below, so the two labels line up and the swatch
- * lines up with the slider.
+ * Sampling choices, in seconds between checked frames.
+ * The server accepts 0.1 to 60; these are the useful ones to offer.
+ * Smaller = more rows in the CSV and slower processing.
+ */
+const INTERVAL_OPTIONS = [0.5, 1, 2, 5, 10];
+
+/*
+ * Three groups side by side: the color and sampling groups take only the
+ * width they need, and the threshold group takes the rest. Labels sit on the
+ * top row and controls on the row below, so all three line up.
  *
- * On small screens it becomes one column: color label, color picker,
- * threshold label, slider.
+ * On small screens it becomes one column: color, threshold, then sampling.
  */
 const gridSx = {
   display: "grid",
   columnGap: 5,
   rowGap: 1,
-  gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "auto minmax(0, 1fr)" },
+  gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "auto minmax(0, 1fr) auto" },
   gridTemplateAreas: {
-    xs: `"colorLabel" "colorControl" "thresholdLabel" "thresholdControl"`,
-    sm: `"colorLabel thresholdLabel" "colorControl thresholdControl"`,
+    xs: `"colorLabel" "colorControl" "thresholdLabel" "thresholdControl" "intervalLabel" "intervalControl"`,
+    sm: `"colorLabel thresholdLabel intervalLabel" "colorControl thresholdControl intervalControl"`,
   },
 };
 
@@ -53,12 +60,21 @@ const valuePillSx = {
 };
 
 /**
- * Color picker and threshold slider for tuning the binarized preview.
+ * Color picker and threshold slider for tuning the binarized preview,
+ * plus how often the whole video is sampled when it's processed.
  *
- * Props: color ("#5c0005"), threshold (number),
- *        onColorChange(newColor), onThresholdChange(newThreshold)
+ * Props: color ("#5c0005"), threshold (number), interval (seconds),
+ *        onColorChange(newColor), onThresholdChange(newThreshold),
+ *        onIntervalChange(newInterval)
  */
-export default function ControlsPanel({ color, threshold, onColorChange, onThresholdChange }) {
+export default function ControlsPanel({
+  color,
+  threshold,
+  interval,
+  onColorChange,
+  onThresholdChange,
+  onIntervalChange,
+}) {
   return (
     <Box sx={gridSx}>
       <Typography component="label" htmlFor="target-color" sx={{ ...labelSx, gridArea: "colorLabel" }}>
@@ -128,8 +144,37 @@ export default function ControlsPanel({ color, threshold, onColorChange, onThres
           step={1}
           shiftStep={10}
           valueLabelDisplay="auto"
-          onChange={(e, value) => onThresholdChange(value)}
+                    onChange={(e, value) => onThresholdChange(value)}
         />
+      </Box>
+
+      {/*
+       * How often frames are checked when the whole video is processed.
+       * It doesn't change the preview, which always shows the first frame.
+       */}
+      <Typography id="interval-label" sx={{ ...labelSx, gridArea: "intervalLabel" }}>
+        Sample every
+      </Typography>
+
+      <Box sx={{ ...controlRowSx, gridArea: "intervalControl" }}>
+        <Select
+          data-testid="interval-select"
+          labelId="interval-label"
+          value={interval}
+          onChange={(e) => onIntervalChange(Number(e.target.value))}
+          size="small"
+          sx={{
+            minWidth: 130,
+            bgcolor: "rgba(255, 255, 255, 0.8)",
+            borderRadius: "12px",
+          }}
+        >
+          {INTERVAL_OPTIONS.map((seconds) => (
+            <MenuItem key={seconds} value={seconds}>
+              {seconds === 1 ? "1 second" : `${seconds} seconds`}
+            </MenuItem>
+          ))}
+        </Select>
       </Box>
     </Box>
   );

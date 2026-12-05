@@ -12,6 +12,8 @@ async function errorMessage(res) {
     const body = await res.json();
     if (body.error) return body.error;
   } catch {
+  // The body wasn't JSON, so fall back to the status code below
+
   }
   return `Server returned ${res.status}`;
 }
