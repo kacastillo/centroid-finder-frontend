@@ -13,5 +13,9 @@ const calls = {};
 export function nextMockStatus(jobId) {
   calls[jobId] = (calls[jobId] || 0) + 1;
   if (calls[jobId] < 3) return { status: "processing" };
-  return { status: "done", result: `/results/${jobId}.csv` };
-}
+  // Example stats, shaped like the real server's: 45 of 60 frames found the color
+  return {
+    status: "done",
+    result: `/results/${jobId}.csv`,
+    stats: { totalFrames: 60, detectedFrames: 45, secondsBetweenFrames: 1, secondsDetected: 45, percentDetected: 75 },
+  };}

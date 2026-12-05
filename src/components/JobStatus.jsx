@@ -22,7 +22,7 @@ const messageSx = {
  *   onReprocess() - goes back to the "ready to process" step
  *   cached     - true when an existing CSV result was reused
  */
-export default function JobStatus({ status, result, error, used, outdated, onReprocess, cached = false }) {
+export default function JobStatus({ status, result, error, used, outdated, onReprocess, cached = false, stats = null }) {
   if (!status) return null;
 
   // The settings the job used, written out for the messages below
@@ -73,6 +73,13 @@ export default function JobStatus({ status, result, error, used, outdated, onRep
             ? `Reused previous results with ${usedText}. No additional video processing was needed.`
             : `Processed with ${usedText}.`}
         </Alert>
+        
+        {/* How often the color was found, shown when the server sent stats */}
+        {stats && (
+          <Typography data-testid="job-stats" sx={{ fontWeight: 700 }}>
+            Color detected for {stats.secondsDetected}s: {stats.detectedFrames} of {stats.totalFrames} sampled frames ({stats.percentDetected}%).
+          </Typography>
+        )}
 
         {/* Download CSV is the main action now: the cream pixel button */}
         <Button variant="contained" component="a" href={result} download>

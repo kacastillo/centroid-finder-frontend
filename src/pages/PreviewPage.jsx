@@ -97,7 +97,7 @@ export default function PreviewPage() {
    * null means nothing has been processed yet (or the user chose Reprocess).
    */
   const [job, setJob] = useState(null);
-  const { status, result, error } = useJobStatus(job ? job.id : null);
+  const { status, result, error, stats } = useJobStatus(job ? job.id : null);
 
   /*
    * ProcessButton calls this after the server accepts the job.
@@ -244,6 +244,7 @@ export default function PreviewPage() {
               status={status}
               result={result}
               error={error}
+              stats={stats}
               used={job}
               outdated={outdated}
               onReprocess={handleReprocess}

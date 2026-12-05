@@ -8,8 +8,7 @@ const POLL_MS = 2000;
 
 export default function useJobStatus(jobId) {
 
-  const [answer, setAnswer] = useState({ jobId: null, status: null, result: null, error: null });
-
+  const [answer, setAnswer] = useState({ jobId: null, status: null, result: null, error: null, stats: null });
   useEffect(() => {
     if (!jobId) return;
 
@@ -25,6 +24,7 @@ export default function useJobStatus(jobId) {
           status: data.status,
           result: data.result ?? null,
           error: data.error ?? null,
+          stats: data.stats ?? null,
         });
 
 
@@ -34,7 +34,7 @@ export default function useJobStatus(jobId) {
       } catch (err) {
       
         if (!cancelled) {
-          setAnswer({ jobId, status: "error", result: null, error: err.message });
+          setAnswer({ jobId, status: "error", result: null, error: err.message, stats: null });
         }
       }
     }
@@ -48,10 +48,10 @@ export default function useJobStatus(jobId) {
     };
   }, [jobId]);
 
-  if (!jobId) return { status: null, result: null, error: null };
+  if (!jobId) return { status: null, result: null, error: null, stats: null };
 
   // No answer for this job yet: it has just started, so it counts as processing
   if (answer.jobId !== jobId) return { status: "processing", result: null, error: null };
   
-  return { status: answer.status, result: answer.result, error: answer.error };
+  return { status: answer.status, result: answer.result, error: answer.error, stats: answer.stats };
 }
